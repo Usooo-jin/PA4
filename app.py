@@ -7,12 +7,12 @@ import concurrent.futures
 
 # --- Page Configuration ---
 st.set_page_config(
-    page_title="Nihongo Study Guide | Japanese Translator",
+    page_title="Japanese Translator | Nihongo Study Guide",
     page_icon="🇯🇵",
     layout="wide"
 )
 
-# --- CSS Styling (Dark mode cards ayeeeeee) ---
+# --- CSS Styling (Dark mode cards) ---
 st.markdown("""
 <style>
     .main-header {
@@ -81,7 +81,7 @@ def fetch_single_word_metadata(word_entry):
 
     data = {
         "Japanese": word,
-        "English": "N/A",
+        "English": "N/A", # This is the flag we check later
         "JLPT": "Unclassified", 
         "Example": formatted_example 
     }
@@ -106,6 +106,7 @@ def fetch_single_word_metadata(word_entry):
         return data
 
     except Exception:
+        # If Jisho fails, we return the data with "English": "N/A"
         return data
 
 def fetch_jisho_data_parallel(vocab_list_from_gemini):
@@ -147,7 +148,7 @@ def fetch_jisho_data_parallel(vocab_list_from_gemini):
 # --- Main App Logic ---
 
 def main():
-    st.markdown('<h1 class="main-header"> Nihongo Study Guide | Japanese Translator </h1>', unsafe_allow_html=True)
+    st.markdown('<h1 class="main-header"> Japanese Translator | Nihongo Study Guide </h1>', unsafe_allow_html=True)
     st.markdown("Translate Japanese text and automatically extract vocabulary by JLPT level.")
 
     with st.sidebar:
@@ -222,6 +223,8 @@ def main():
                         st.subheader("📚 Vocabulary Analysis")
                         vocab_list_data = fetch_jisho_data_parallel(vocab_list_raw)
                         
+                        vocab_list_data = [item for item in vocab_list_data if item['English'] != "N/A"]
+                        
                         if vocab_list_data:
                             df = pd.DataFrame(vocab_list_data)
 
@@ -267,7 +270,7 @@ def main():
                             else:
                                 st.info("No vocabulary matches the selected filters.")
                         else:
-                            st.warning("Could not fetch details for the extracted vocabulary (possibly timed out).")
+                            st.warning("No valid vocabulary definitions found (or Jisho is unreachable).")
                     else:
                         st.info("No interesting vocabulary found to analyze.")
 
@@ -276,5 +279,4 @@ def main():
                     st.text("Raw Output: " + response_text)
 
 if __name__ == "__main__":
-
     main()
