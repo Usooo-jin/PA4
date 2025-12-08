@@ -69,8 +69,7 @@ def fetch_single_word_metadata(word_entry):
     Example sentences now come from Gemini to save time.
     """
     word = word_entry['word']
-    
-    # Format Example: Combine Japanese and English if available
+
     ex_jp = word_entry.get('example', 'No example provided')
     ex_en = word_entry.get('example_en', '')
     
@@ -81,7 +80,7 @@ def fetch_single_word_metadata(word_entry):
 
     data = {
         "Japanese": word,
-        "English": "N/A", # This is the flag we check later
+        "English": "N/A", 
         "JLPT": "Unclassified", 
         "Example": formatted_example 
     }
@@ -92,12 +91,12 @@ def fetch_single_word_metadata(word_entry):
         if r and r.data:
             first_result = r.data[0]
             
-            # Extract EN Definitions
+            # Extract EN definitions
             if first_result.senses:
                 senses = first_result.senses[0].english_definitions
                 data["English"] = ", ".join(senses[:3])
             
-            # Extract JLPT Level
+            # Extract JLPT level
             jlpt_tags = [tag for tag in first_result.jlpt if 'jlpt-n' in tag]
             if jlpt_tags:
                 level = jlpt_tags[0].split('-')[1].upper()
@@ -106,7 +105,6 @@ def fetch_single_word_metadata(word_entry):
         return data
 
     except Exception:
-        # If Jisho fails, we return the data with "English": "N/A"
         return data
 
 def fetch_jisho_data_parallel(vocab_list_from_gemini):
@@ -129,7 +127,7 @@ def fetch_jisho_data_parallel(vocab_list_from_gemini):
         for future in concurrent.futures.as_completed(future_to_word):
             word = future_to_word[future]
             try:
-                # TIMEOUT ENFORCED (5 seconds)
+                # TIMEOUT ENFORCED (5 sec)
                 data = future.result(timeout=5)
                 final_results.append(data)
             except concurrent.futures.TimeoutError:
@@ -155,7 +153,7 @@ def main():
         st.header("⚙️ Settings")
         api_key = st.text_input("Gemini API Key", type="password", help="Get your key from Google AI Studio")
         
-        # Debugging Button
+        # Debugging button
         if api_key and st.button("Check API Connection"):
             try:
                 genai.configure(api_key=api_key)
@@ -280,3 +278,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
