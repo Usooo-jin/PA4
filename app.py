@@ -147,7 +147,7 @@ def fetch_jisho_data_parallel(vocab_list_from_gemini):
 
 def main():
     st.markdown('<h1 class="main-header"> Japanese Translator | Nihongo Study Guide </h1>', unsafe_allow_html=True)
-    st.markdown("Translate Japanese text and automatically extract vocabulary by JLPT level.")
+    st.markdown("Translate Japanese text and automatically extract vocabulary by JLPT levels.")
 
     with st.sidebar:
         st.header("⚙️ Settings")
