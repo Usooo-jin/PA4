@@ -55,7 +55,7 @@ def init_gemini(api_key):
 
 def get_gemini_response(prompt, api_key):
     try:
-        model = genai.GenerativeModel("models/gemini-2.5-flash")
+        model = genai.GenerativeModel("models/gemini-3.5-flash-lite")
         response = model.generate_content(prompt)
         return response.text
     except Exception as e:
